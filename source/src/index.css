@@ -1,0 +1,299 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --accent: 0 112 243; --accent2: 0 112 243; --accent-soft: 96 165 250; --ink: 237 237 237;
+  --panel: 22 22 24; --pa: 1; --blur: 0px; --line: 255 255 255; --opt: 10 10 11;
+}
+html, body, #root { height: 100%; }
+body {
+  margin: 0; color: rgb(var(--ink)); font-family: "Inter Variable", Inter, system-ui, "Segoe UI", sans-serif;
+  font-feature-settings: "cv11", "ss01"; letter-spacing: -0.005em;
+  background: #0A0A0B; -webkit-font-smoothing: antialiased; font-size: 14px;
+}
+html:not(.dark) body { background: #F7F7F8; }
+.font-mono, .hud-num, table { font-variant-numeric: tabular-nums; }
+
+/* Carte en verre dépoli */
+.glass {
+  border-radius: 18px;
+  background: linear-gradient(150deg, rgb(var(--panel) / var(--pa)), rgb(var(--panel) / calc(var(--pa) * 0.6)));
+  border: 1px solid rgb(var(--line) / 0.08);
+  backdrop-filter: blur(var(--blur)) saturate(150%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(150%);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 12px 32px -18px rgb(0 0 0 / 0.55);
+}
+html:not(.dark) .glass { border-color: rgb(20 20 40 / 0.07); box-shadow: 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 1px 2px rgb(16 24 40 / 0.04), 0 12px 32px -20px rgb(16 24 40 / 0.18); }
+.glass-strong { --pa: 0.92; background: rgb(var(--opt) / 0.96); }
+
+.grad { --ink: 255 255 255; color: #fff; background-image: linear-gradient(135deg, rgb(var(--accent)), rgb(var(--accent2))); box-shadow: 0 6px 16px -8px rgb(var(--accent) / 0.7); }
+.hud-fill { background-image: linear-gradient(90deg, rgb(var(--accent)), rgb(var(--accent2))); }
+.grad-text { background-image: linear-gradient(90deg, rgb(var(--accent)), rgb(var(--accent2))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hud-title { font-weight: 650; letter-spacing: -0.015em; }
+.hud-num { font-weight: 650; letter-spacing: -0.02em; }
+.glow-text { }
+
+.input {
+  @apply w-full rounded-lg bg-ink/[0.04] border border-ink/10 px-3 py-2 text-sm text-ink placeholder-ink/30 outline-none transition;
+}
+.input:focus { border-color: rgb(var(--accent) / 0.7); box-shadow: 0 0 0 3px rgb(var(--accent) / 0.18); }
+select.input option { background: rgb(var(--opt)); color: rgb(var(--ink)); }
+.btn { @apply inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition active:scale-[0.98]; }
+.btn-primary { @apply btn grad hover:brightness-110; }
+.btn-ghost { @apply btn border border-ink/10 bg-ink/[0.04] text-ink/80 hover:bg-ink/[0.08]; }
+.label { @apply text-xs font-medium text-ink/50; }
+input[type="checkbox"], input[type="range"] { accent-color: rgb(var(--accent)); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: rgb(var(--ink) / 0.14); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+.recharts-tooltip-wrapper { outline: none; }
+
+.pulse-dot { animation: pulse 2.4s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+.blink { animation: blink 1.2s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0.2; } }
+
+/* Orbe de l'assistant (panneau Lomelle uniquement) */
+.orb { position: relative; border-radius: 9999px; }
+.orb::before { content: ''; position: absolute; inset: 0; border-radius: inherit; filter: blur(0.5px);
+  background: conic-gradient(from 0deg, rgb(var(--accent)), rgb(var(--accent2)), #f0abfc, rgb(var(--accent)));
+  animation: orbspin 9s linear infinite; }
+.orb::after { content: ''; position: absolute; inset: 14%; border-radius: inherit;
+  background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.15) 45%, transparent 70%); mix-blend-mode: soft-light; }
+.orb .orb-glow { position: absolute; inset: -18%; border-radius: inherit; background: radial-gradient(circle, rgb(var(--accent) / 0.45), transparent 65%); filter: blur(8px); animation: orbbreath 4s ease-in-out infinite; }
+.orb.thinking::before { animation-duration: 2.2s; }
+.orb.speaking .orb-glow { animation: orbtalk 0.5s ease-in-out infinite alternate; }
+.orb.listening .orb-glow { animation: orbbreath 1s ease-in-out infinite; }
+.orb.offline { filter: grayscale(0.85); opacity: 0.6; }
+@keyframes orbspin { to { transform: rotate(360deg); } }
+@keyframes orbbreath { 0%, 100% { opacity: 0.55; transform: scale(0.95); } 50% { opacity: 1; transform: scale(1.06); } }
+@keyframes orbtalk { from { opacity: 0.6; transform: scale(0.95); } to { opacity: 1; transform: scale(1.18); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ========================================================================
+   Esquisses d'interface (hors thème « actuel »)
+   Pas de dégradés violets, lueurs, orbe, ni verre flou.
+   ======================================================================== */
+html.skin-restrained .glass {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgb(var(--panel)) !important;
+  background-image: none !important;
+}
+html.skin-restrained .grad,
+html.skin-restrained .hud-fill,
+html.skin-restrained .btn-primary {
+  background-image: none !important;
+  background-color: rgb(var(--accent)) !important;
+  box-shadow: none !important;
+  color: #fff;
+}
+html.skin-restrained .grad-text {
+  background-image: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  color: rgb(var(--accent)) !important;
+}
+html.skin-restrained .orb::before,
+html.skin-restrained .orb::after,
+html.skin-restrained .orb .orb-glow { display: none !important; }
+html.skin-restrained .orb {
+  background: rgb(var(--accent));
+  animation: none;
+  filter: none;
+}
+html.skin-restrained .pulse-dot { animation: none; }
+html.skin-restrained .glass-strong { background: rgb(var(--panel)) !important; }
+html.skin-restrained .backdrop-blur-sm,
+html.skin-restrained .backdrop-blur,
+html.skin-restrained [class*="backdrop-blur"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.skin-restrained .fixed.inset-0.bg-black\/50 { background: rgb(0 0 0 / 0.55); }
+
+
+html.skin-restrained .app-sidebar {
+  top: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+@media (min-width: 768px) {
+  html.skin-restrained main { margin-left: 244px; }
+}
+
+/* 1. Clair sobre — Notion / Linear */
+html.skin-clair-sobre {
+  --ink: 28 27 25;
+  --panel: 255 255 255;
+  --pa: 1;
+  --blur: 0px;
+  --line: 15 15 13;
+  --opt: 255 255 255;
+}
+html.skin-clair-sobre body { background: #F7F7F5; }
+html.skin-clair-sobre .app-sidebar {
+  background: #F7F7F5 !important;
+  border: none !important;
+  border-right: 1px solid #E6E6E3 !important;
+}
+html.skin-clair-sobre .glass {
+  border-radius: 8px !important;
+  border: 1px solid #E6E6E3 !important;
+  box-shadow: none !important;
+}
+html.skin-clair-sobre .app-sidebar.glass { border-radius: 0 !important; border: none !important; border-right: 1px solid #E6E6E3 !important; }
+html.skin-clair-sobre .btn { border-radius: 6px; }
+html.skin-clair-sobre .input { border-radius: 6px; background: #fff; border-color: #E6E6E3; }
+html.skin-clair-sobre .input:focus { box-shadow: 0 0 0 2px rgb(var(--accent) / 0.2); }
+
+/* 2. Sombre pro — Stripe / Vercel (et son pendant clair) */
+html.skin-sombre-pro,
+html.skin-sombre-pro.dark {
+  --ink: 237 237 237;
+  --panel: 22 22 24;
+  --pa: 1;
+  --blur: 0px;
+  --line: 255 255 255;
+  --opt: 10 10 11;
+}
+html.skin-sombre-pro:not(.dark) {
+  --ink: 23 23 23;
+  --panel: 255 255 255;
+  --pa: 1;
+  --blur: 0px;
+  --line: 15 15 17;
+  --opt: 255 255 255;
+}
+html.skin-sombre-pro.dark body, html.skin-sombre-pro body { background: #0A0A0B; }
+html.skin-sombre-pro:not(.dark) body { background: #F7F7F8; }
+html.skin-sombre-pro.dark .app-sidebar, html.skin-sombre-pro .app-sidebar {
+  background: #0A0A0B !important;
+  border: none !important;
+  border-right: 1px solid #222226 !important;
+}
+html.skin-sombre-pro:not(.dark) .app-sidebar {
+  background: #F7F7F8 !important;
+  border-right: 1px solid #E5E5E7 !important;
+}
+html.skin-sombre-pro.dark .glass, html.skin-sombre-pro .glass {
+  border-radius: 8px !important;
+  background: #161618 !important;
+  border: 1px solid #2A2A2E !important;
+  box-shadow: none !important;
+}
+html.skin-sombre-pro:not(.dark) .glass {
+  background: #FFFFFF !important;
+  border: 1px solid #E5E5E7 !important;
+}
+html.skin-sombre-pro.dark .app-sidebar.glass, html.skin-sombre-pro .app-sidebar.glass {
+  background: #0A0A0B !important; border-radius: 0 !important; border: none !important; border-right: 1px solid #222226 !important;
+}
+html.skin-sombre-pro:not(.dark) .app-sidebar.glass {
+  background: #F7F7F8 !important; border-right: 1px solid #E5E5E7 !important;
+}
+html.skin-sombre-pro .btn { border-radius: 6px; }
+html.skin-sombre-pro.dark .btn-ghost, html.skin-sombre-pro .btn-ghost { background: #1C1C1F; border-color: #2A2A2E; }
+html.skin-sombre-pro:not(.dark) .btn-ghost { background: #F4F4F5; border-color: #E5E5E7; }
+html.skin-sombre-pro.dark .input, html.skin-sombre-pro .input { border-radius: 6px; background: #111113; border-color: #2A2A2E; }
+html.skin-sombre-pro:not(.dark) .input { background: #FFFFFF; border-color: #E5E5E7; }
+html.skin-sombre-pro .input:focus { box-shadow: 0 0 0 2px rgb(var(--accent) / 0.28); }
+html.skin-sombre-pro nav.fixed {
+  border-radius: 8px !important;
+  background: #161618 !important;
+  border: 1px solid #2A2A2E !important;
+  box-shadow: none !important;
+}
+html.skin-sombre-pro:not(.dark) nav.fixed {
+  background: #FFFFFF !important;
+  border-color: #E5E5E7 !important;
+}
+
+/* 3. Commerce chaleureux */
+html.skin-chaleureux {
+  --ink: 42 32 24;
+  --panel: 255 252 247;
+  --pa: 1;
+  --blur: 0px;
+  --line: 80 60 30;
+  --opt: 255 252 247;
+}
+html.skin-chaleureux body { background: #F3EDE3; }
+html.skin-chaleureux .app-sidebar {
+  background: #EFE8DC !important;
+  border: none !important;
+  border-right: 1px solid #E0D6C6 !important;
+}
+html.skin-chaleureux .glass {
+  border-radius: 14px !important;
+  background: #FFFCF7 !important;
+  border: 1px solid #E8DFD0 !important;
+  box-shadow: 0 1px 2px rgb(80 50 20 / 0.05) !important;
+}
+html.skin-chaleureux .app-sidebar.glass { background: #EFE8DC !important; border-radius: 0 !important; box-shadow: none !important; border: none !important; border-right: 1px solid #E0D6C6 !important; }
+html.skin-chaleureux .btn { border-radius: 10px; }
+html.skin-chaleureux .btn-ghost { background: #F6F0E6; border-color: #E0D6C6; }
+html.skin-chaleureux .input { border-radius: 10px; background: #FFFCF7; border-color: #E0D6C6; }
+html.skin-chaleureux .input:focus { box-shadow: 0 0 0 2px rgb(var(--accent) / 0.25); }
+
+/* 4. Outil métier — logiciel de gestion */
+html.skin-metier {
+  --ink: 24 34 48;
+  --panel: 255 255 255;
+  --pa: 1;
+  --blur: 0px;
+  --line: 30 40 55;
+  --opt: 255 255 255;
+}
+html.skin-metier body { background: #E4E9EE; font-size: 13px; }
+html.skin-metier .app-sidebar {
+  --ink: 236 241 246;
+  --accent-soft: 186 210 230;
+  background: #1B3654 !important;
+  border: none !important;
+  color: #ECF1F6;
+}
+html.skin-metier .glass {
+  border-radius: 4px !important;
+  background: #fff !important;
+  border: 1px solid #C5CDD6 !important;
+  box-shadow: none !important;
+}
+html.skin-metier .app-sidebar.glass { background: #1B3654 !important; border-radius: 0 !important; border: none !important; }
+html.skin-metier .btn { border-radius: 3px; }
+html.skin-metier .btn-ghost { background: #fff; border-color: #C5CDD6; }
+html.skin-metier .input { border-radius: 3px; background: #fff; border-color: #C5CDD6; }
+html.skin-metier .input:focus { box-shadow: 0 0 0 2px rgb(var(--accent) / 0.25); }
+@media (min-width: 768px) {
+  html.skin-metier main { margin-left: 244px; padding-left: 1.25rem; padding-right: 1.25rem; padding-top: 0.75rem; }
+}
+html.skin-metier main h1 { font-size: 1.35rem !important; }
+html.skin-metier .hud-num { letter-spacing: -0.03em; }
+
+html.skin-metier .app-sidebar .bg-accent { background: #F2F6FA !important; color: #1B3654 !important; }
+html.skin-metier .app-sidebar nav .absolute.inset-0 { background: rgba(255,255,255,0.12) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.16); border-radius: 4px !important; }
+html.skin-metier .app-sidebar nav button { border-radius: 4px; }
+html.skin-clair-sobre .app-sidebar nav .absolute.inset-0 { background: #E8F0FE !important; box-shadow: none; border-radius: 6px !important; }
+html.skin-sombre-pro.dark .app-sidebar nav .absolute.inset-0,
+html.skin-sombre-pro .app-sidebar nav .absolute.inset-0 { background: #1C1C1F !important; box-shadow: inset 0 0 0 1px #2A2A2E; border-radius: 6px !important; }
+html.skin-sombre-pro:not(.dark) .app-sidebar nav .absolute.inset-0 { background: #E8F1FE !important; box-shadow: none; border-radius: 6px !important; }
+html.skin-chaleureux .app-sidebar nav .absolute.inset-0 { background: #E4EFE8 !important; box-shadow: none; border-radius: 10px !important; }
+
+html.skin-metier main .glass { padding: 1rem 1.1rem !important; }
+html.skin-metier main .mb-5 { margin-bottom: 0.9rem; }
+html.skin-metier main .mb-6 { margin-bottom: 0.9rem; }
+html.skin-metier main .gap-5 { gap: 0.85rem; }
+html.skin-restrained .app-sidebar .rounded-xl { border-radius: 8px; }
+html.skin-metier .app-sidebar .rounded-xl { border-radius: 4px; }
+html.skin-metier .app-sidebar .rounded-full { border-radius: 3px; }
+
+/* Les noms très longs ou sans espace ne doivent jamais faire déborder l'écran. */
+main { overflow-wrap: anywhere; }
+main table { overflow-wrap: break-word; }
